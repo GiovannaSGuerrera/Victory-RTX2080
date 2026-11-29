@@ -194,3 +194,7 @@ Several contributors' own commits also say they were written with AI
 assistance (Claude Code, OpenAI Codex); commits in triippywhale's fork carry
 the author name "Claude". Commits co-authored by "OpenBot" (fork PRs 462 and
 685) are credited above to their human authors.
+
+The optional Engine Deck adapter uses the separately installed GPL-3.0-or-later
+interface from luiksksk/public-changes-dedsec (tested revision 9746bb7).
+The interface is not bundled or relicensed by this repository.

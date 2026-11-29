@@ -9,6 +9,8 @@
 
 # Build output
 /target/
+__pycache__/
+*.pyc
 /tests/fixtures/*/target/
 
 # Local configuration (contains paths to YOUR files)

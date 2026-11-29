@@ -65,3 +65,15 @@ O Git preserva código e configuração; não salva o progresso da missão.
 Reproduzir a mesma cena, medir custos de texturas e sincronização e testar
 uma mudança por vez, preservando o checkpoint. Melhorias de desempenho não
 devem ser confundidas com correção dos defeitos visuais.
+
+## Engine Deck local — 29/11/2026
+Adicionado scripts/Start-EngineDeck.py, adaptador da interface externa Engine Deck
+para o runtime d009930. Preserva o perfil padrao de Start-Reference.ps1, caminhos
+originais e hash fixo do executavel compilado. Integra iniciar/encerrar, telemetria,
+backup/pastas e aquecimento via translate --cache. Desativa recursos de outro
+runtime (DLSS/FG/preload separado/atualizador e trim automatico). Detalhes em
+docs/engine-deck.md. Renderer inalterado.
+Validacao: build Release offline/locked exit0; config exit0; 4 testes Python,
+4 testes xtask, asset policy 217 arquivos e diff --check aprovados. Sessao pelo
+Deck iniciou o binario do checkpoint e resolveu imports; usuario confirmou
+fechamento manual. Cenario e desempenho nao validados nesta integracao.

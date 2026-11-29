@@ -15,6 +15,7 @@ const MAX_ENCODED_RUN: usize = 512;
 
 const ALLOWED_EXTENSIONS: &[&str] = &[
     "rs", "toml", "md", "txt", "lock", "yml", "yaml", "json", "hlsl", "hlsli", "ps1", "cmd", "sh",
+    "py", "cs", // Local launcher sources; all content and size checks still apply.
 ];
 const ALLOWED_NAMES: &[&str] = &[
     ".gitignore",
@@ -193,6 +194,8 @@ mod tests {
 
     #[test]
     fn accepts_source() {
+        assert!(check("scripts/deck.py", b"print('launcher')\n").is_empty());
+        assert!(check("scripts/Launcher.cs", b"class Launcher {}\n").is_empty());
         assert!(check("crates/x/src/lib.rs", b"fn main() {}\n").is_empty());
         assert!(check(".gitignore", b"/target/\n").is_empty());
         assert!(check(".githooks/pre-commit", b"#!/bin/sh\n").is_empty());
@@ -200,6 +203,8 @@ mod tests {
 
     #[test]
     fn rejects_game_like_files() {
+        assert!(!check("scripts/deck.py", b"MZ\x90\0").is_empty());
+        assert!(!check("scripts/Launcher.cs", b"DDS \x7c\0").is_empty());
         assert!(!check("assets/tex.dds", b"DDS \x7c\0\0\0").is_empty());
         assert!(
             !check("notes.txt", b"MZ\x90\0").is_empty(),
