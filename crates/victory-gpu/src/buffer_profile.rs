@@ -114,16 +114,16 @@ mod tests {
         std::thread::spawn(|| {
             mirror_measure(0, || ());
             mirror_path(0);
-            MIRROR_TOTALS.with(|t| assert_eq!(t.borrow().calls, [0; 6]));
+            MIRROR_TOTALS.with(|t| assert_eq!(t.borrow().calls, [0; 8]));
         }).join().unwrap();
         MIRROR_TOTALS.with(|t| {
-            assert_eq!(t.borrow().calls, [1, 0, 0, 0, 0, 0]);
+            assert_eq!(t.borrow().calls, [1, 0, 0, 0, 0, 0, 0, 0]);
             assert_eq!(t.borrow().paths, [1, 0, 0, 0]);
         });
         drop(profile);
         mirror_measure(0, || ());
         MIRROR_TOTALS.with(|t| assert_eq!(t.borrow().calls[0], 1));
         let _next = Profile::sampled(32, true);
-        MIRROR_TOTALS.with(|t| assert_eq!(t.borrow().calls, [0; 6]));
+        MIRROR_TOTALS.with(|t| assert_eq!(t.borrow().calls, [0; 8]));
     }
 }
