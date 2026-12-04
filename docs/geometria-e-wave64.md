@@ -1,0 +1,41 @@
+# Geometria da primeira cena na RTX 3060
+
+## Resultado de 24 de novembro de 2026
+
+A variante `CoresPlanas` desenhou uma rua com piso, prédio, postes e fiação. A paleta de diagnóstico distingue grupos que usam shaders de pixels diferentes. O shader de malha original calcula a projeção. Durante o ensaio `materiais-limite32-x`, a janela passou a apresentar o alvo de cor intermediário no quadro 3165. A câmera percorreu a pista e a fachada. O dispositivo parou de responder depois de uma submissão de uma lista. A última lista lenta registrada continha um compute e cinco pares de malha e pixel. Em uma repetição com DRED, a GPU parou na operação `DispatchMesh`, na posição 72 de 191 em outra lista. Vários desenhos podiam estar em execução entre as mesmas barreiras. [Como compilar e executar](../MANUAL.md#mostrar-a-rua-em-cores-planas)
+
+Na variante experimental `Geometria`, a janela mostrou uma figura humana em azul-esverdeado, cabos suspensos e partes de postes e coberturas durante a abertura. A captura foi feita diretamente da janela da RTX 3060 no modo Series X. O port passou a apresentar o primeiro alvo RGBA8 de 2560 × 1440 após o envio das primeiras listas com malhas. A silhueta e as estruturas mudaram entre quadros. Grande parte da rua continuou preta e a execução terminou com `DXGI_ERROR_DEVICE_HUNG`. O pátio da prisão e a iluminação da cena completa continuam sem confirmação. [Como testar a variante](../MANUAL.md#ver-a-geometria-da-cena)
+
+A variante usa a revisão pública `97c78d10`, as adaptações do laboratório para Wave64, memória e descritores, e a seleção de alvo de cor do PR #414, ativada apenas depois das primeiras malhas. O lançador pré-compila localmente os shaders e prepara os pipelines cujos identificadores coincidem com a lista observada. O vídeo e os dados do título ficam na máquina do usuário. [Base do VIctory](https://github.com/Marvisak/VIctory/commit/97c78d1087808bd6ce5eabb5d566083a38406a90) · [Seleção do alvo de cor](https://github.com/Marvisak/VIctory/commit/42ac20c5af01eacd598bb723cdde30990d058f59)
+
+A janela da integração pública #414 permaneceu preta até a falha de D3D12. O pacote local foi GTA VI para Xbox v1.0.2.1, com perfil de missão copiado e modo Series X. A apresentação do primeiro alvo RGBA8 de 2560 × 1440 também foi testada. O port usado nesses ensaios é o VIctory com Direct3D 12. [Revisão da integração](https://github.com/Marvisak/VIctory/commit/d3917df4)
+
+O primeiro bloqueio aconteceu antes do primeiro quadro. O título pediu uma reserva contígua de 193.986.560 bytes no espaço de endereços de 32 bits. O Windows informou erro 8 e o maior intervalo livre tinha 14.352.384 bytes. No início do processo ainda havia um intervalo livre superior a 2 GiB. Uma reserva antecipada de espaço virtual permitiu atender o pedido e chegar aos pipelines de malha. Na execução que apresentou o alvo RGBA8, o fechamento de uma lista de comandos falhou com `0x80070057`. Em outra execução, com apresentação normal, a GPU deixou de responder durante uma submissão de sete listas (`0x887A0006`).
+
+Uma reinicialização com a árvore distribuída pelo lançador (`9d796cbc`) confirmou o perfil `Xbox Series X`. Depois da preparação dos 25.985 shaders, o jogo apresentou o alvo de cena no quadro 2650. A janela mostrou fios, postes e trechos de pista e terminou com remoção do dispositivo. A fachada inteira da melhor captura não se repetiu nessa rodada. Em um ensaio adicional, a proteção dos índices de saída da malha e a coleta das operações mais próximas da parada permitiram identificar o marcador de `DispatchMesh` na posição 8 de 83, associado à malha `af6d42b80481c3a5` e ao pixel `2567ef6bc3625832`. O driver ainda travou. A última marca sozinha não identifica a instrução responsável. [Patch experimental sobre CoresPlanas](../patches/malhas-e-dred.patch) · [Correção de malhas que orientou o teste](https://github.com/Marvisak/VIctory/commit/360f38256dea4e80f5b3afd84227b61462b9b6a9)
+
+## Quais shaders já passam
+
+A numeração abaixo começa em um e conta cada hash de contêiner uma vez, na ordem do catálogo local. Para cada hash, o teste leu os bytes instalados, verificou a identidade por BLAKE3, traduziu para o adaptador e pediu ao driver um pipeline com um estágio complementar mínimo. Também verificou o DXIL com o validador. [Definição do catálogo e outra numeração](shaders-e-wave64.md)
+
+| Nº local | Hash | Integração #414 | Branch Wave64 #189 |
+| --- | --- | --- | --- |
+| 2400 | `6090b5a95d346286` | DXIL validado e pipeline criado | DXIL validado e pipeline criado |
+| 2401 | `d10a91ed62fa6c29` | DXIL validado e pipeline criado | Leitura escalar sem tradução em `0x3144` |
+| 2402 | `f851519164999225` | DXIL validado e pipeline criado | Leitura escalar sem tradução em `0x5e2c` |
+
+O compute `00bcbbf278ee3d9d` apareceu no log do jogo. A integração #414 recusou a largura de 64 lanes. O #189 selecionou Wave32 na RTX 3060, gerou DXIL válido e criou o pipeline de compute. A execução de um trabalho com dados conhecidos e a medição dos pixels da missão são verificações separadas. Os computes `5b2ce592c3a5dd09` e `89d08e561897d4e5` ainda param no #189 em acessos a memória compartilhada (LDS) sem uma barreira uniforme demonstrada. [Revisão Wave64 testada](https://github.com/Marvisak/VIctory/commit/c0478853)
+
+As malhas `910b4be059bfb28f` e `321d411b20a35ef9` falharam nas revisões #414 e #189. Outra base, #233, recupera o descritor a partir da primeira lane e chegava a uma leitura escalar de buffer. A adaptação dessa leitura para o tipo de descritor associado permitiu traduzir e validar as duas malhas e criar os dois pipelines na RTX 3060. O teste usou um shader de pixels complementar mínimo. O efeito dessas duas malhas na imagem da missão continua em aberto. [Patch da leitura escalar](../patches/descritor-escalar-233.patch) · [Base exata do patch](https://github.com/Marvisak/VIctory/commit/d1fecaa1ef231f8ad24736d58e9d8e1e149938bd)
+
+Dos 239 hashes com pendências observados no ensaio anterior da missão, 152 passaram em tradução, validação e criação de pipeline na integração #414. Dos 321 shaders antes bloqueados por Wave64 fixa, 98 passaram nos três testes. Nos casos que a integração ainda recusou por Wave64, o tradutor #189 recuperou outros 45 dos 321, incluindo seis dos 239 da missão. Há sobreposição entre esses dois conjuntos. Os números descrevem testes isolados na placa, feitos em revisões distintas da variante visual.
+
+O patch de integração tenta o tradutor alternativo quando o adaptador informa 32 lanes e o caminho principal recusa Wave64. Um teste de compute com 128 threads comparou na RTX 3060 os resultados de uma votação que atravessa as duas metades da wave. O resultado coincidiu com o esperado. Para reproduzir os patches de investigação, use uma cópia do VIctory na revisão indicada e execute `git apply` com o caminho do respectivo patch. [Integração #414 + #189](../patches/shaders-414-189.patch) · [Base da integração](https://github.com/Marvisak/VIctory/commit/d3917df4e9ab836f8bbf997590310cf40c835202)
+
+## Catálogo completo da variante CoresPlanas
+
+A preparação percorreu os 25.985 contêineres únicos da instalação v1.0.2.1 antes de carregar o título. O tradutor emitiu DXIL para 22.206 e recusou 3.779. Dos traduzidos, 296 ainda exigem uma largura mínima de 64 lanes no DXIL. O adaptador do teste informou mínimo e máximo de 32. A porcentagem mede a fração do catálogo processada. A criação de cada pipeline pelo driver é uma etapa posterior.
+
+A planilha identifica os 4.075 shaders com uma dessas duas pendências. Cada linha traz hash, estágio e mensagem do tradutor ou largura declarada. Dos 239 shaders que já tinham apresentado falhas em um ensaio da missão, 214 ficaram entre as recusas de tradução e outros 23 exigiram 64 lanes. A lista também inclui shaders das demais partes do jogo. As contagens usam os binários da instalação local e o tradutor da variante visual. [Lista de shaders pendentes em CSV](shaders-pendentes-cores-planas.csv)
+
+O driver da RTX 3060 recusou os pipelines de compute dos 296 shaders que ainda declaram Wave64. O validador de DXIL aceitou 290 desses programas e encontrou também uma incompatibilidade de estágio nos outros seis. As colunas finais do CSV registram esses testes por hash.
