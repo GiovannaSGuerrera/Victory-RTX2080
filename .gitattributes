@@ -3,3 +3,8 @@
 *.cmd text eol=crlf
 *.md text eol=lf
 *.patch -text
+bin-v21-pgo/D3D12/*.dll filter=lfs diff=lfs merge=lfs -text
+bin-amd-rx580/*.exe filter=lfs diff=lfs merge=lfs -text
+bin-amd-rx580/fidelityfx/*.dll filter=lfs diff=lfs merge=lfs -text
+nvidia-sdk/Streamline/bin/x64/*.dll filter=lfs diff=lfs merge=lfs -text
+bin-v21-pgo/*.exe filter=lfs diff=lfs merge=lfs -text
